@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#101215" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>Pickleball Replay · Разбор матча в 3D</title>
+    <link rel="stylesheet" href="web/style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <button class="brand" id="home" title="Открыть учебный розыгрыш">
+          <svg viewBox="0 0 44 44" width="37" height="37">
+            <circle cx="22" cy="22" r="20" fill="var(--lime)" />
+            <g fill="#101215" transform="rotate(-26 22 22)">
+              <ellipse cx="21" cy="8" rx="4.2" ry="2.6" />
+              <ellipse cx="21" cy="21" rx="4.7" ry="4.7" />
+              <ellipse cx="21" cy="35" rx="4.2" ry="3" />
+              <ellipse cx="8" cy="15" rx="2.5" ry="4" />
+              <ellipse cx="8" cy="28" rx="2.5" ry="4" />
+              <ellipse cx="34" cy="15" rx="3.1" ry="4.1" />
+              <ellipse cx="34" cy="28" rx="3.1" ry="4.1" />
+            </g></svg
+          >REPLAY
+        </button>
+        <nav><button class="current" id="review">Разбор</button><button id="saved">Мои матчи</button></nav>
+        <div class="sp"></div>
+        <button
+          class="icon"
+          id="help"
+          aria-label="Как это работает"
+          title="Как это работает"
+          data-i="help"
+        ></button
+        ><button class="primary" id="newGame" data-i="upload">Загрузить видео</button>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="headline">
+        <div>
+          <div class="eyebrow" id="meta"></div>
+          <h1 id="ttl"></h1>
+        </div>
+        <div class="row">
+          <button id="save" data-i="save">Сохранить</button
+          ><button id="portable" title="Скачать интерактивную копию">HTML</button
+          ><button id="blenderExport" title="Подготовить повтор для Blender">Blender</button
+          ><button
+            id="export"
+            data-i="out"
+            class="icon"
+            title="Экспорт разбора"
+            aria-label="Экспорт разбора"
+          ></button>
+        </div>
+      </div>
+      <div class="grid">
+        <div class="left">
+          <section id="player">
+            <div class="viewer" id="viewer">
+              <div id="syncBar">
+                <strong id="sourceName">Запись</strong><small id="syncText"></small>
+                <div class="sp"></div>
+                <button id="makeVideo" hidden title="Запись с текущего места без звука">
+                  Записать повтор</button
+                ><button id="replaceVid">Подключить MP4</button><button id="openDemo">Демо</button>
+              </div>
+              <div id="source" hidden>
+                <div id="movie"></div>
+                <canvas id="overlay"></canvas>
+                <div id="videoNotice" hidden>
+                  <b id="videoIssue"></b><span id="suggestion"></span>
+                  <div class="actions"><button id="localSource" class="primary">Открыть файл</button></div>
+                </div>
+              </div>
+              <div id="stage">
+                <canvas aria-label="Трёхмерная схема корта. Перетащи для поворота." id="court"></canvas>
+                <div class="hud">
+                  <span class="chip" id="flag"></span><span class="sp"></span
+                  ><button id="poses" hidden class="on" title="Показать позы">Позы</button
+                  ><button
+                    data-i="trail"
+                    class="icon"
+                    title="Следы игроков"
+                    aria-label="Следы игроков"
+                    id="trails"
+                  ></button
+                  ><button
+                    data-i="heat"
+                    id="heat"
+                    class="icon"
+                    title="Карта позиций"
+                    aria-label="Карта позиций"
+                  ></button
+                  ><button
+                    data-i="full"
+                    class="icon"
+                    id="full"
+                    title="Развернуть"
+                    aria-label="Развернуть"
+                  ></button>
+                </div>
+                <div class="zoomer">
+                  <button class="icon" aria-label="Приблизить" id="plus" data-i="plus"></button
+                  ><button class="icon" aria-label="Отдалить" id="minus" data-i="minus"></button>
+                </div>
+                <div class="cam">
+                  <button data-camera="focus">Крупно</button><button data-camera="feet">Стопы</button
+                  ><button data-camera="flight">Мяч</button
+                  ><button data-camera="orbit" class="on" data-i="cube">3D</button
+                  ><button data-camera="top">Сверху</button><button data-camera="side">Сбоку</button
+                  ><button data-camera="back">Сзади</button>
+                </div>
+              </div>
+            </div>
+            <div class="transport">
+              <div id="scrubRow">
+                <span class="sourceTag" id="typeTag"></span>
+                <div id="fastPick">
+                  <button data-fast="0">A1</button><button data-fast="1">A2</button
+                  ><button data-fast="2">B1</button><button data-fast="3">B2</button>
+                </div>
+              </div>
+              <div id="timeline">
+                <div id="ticks"></div>
+                <input
+                  aria-label="Позиция в розыгрыше"
+                  id="scrub"
+                  type="range"
+                  min="0"
+                  max="10000"
+                  value="0"
+                />
+              </div>
+              <div class="controls">
+                <button class="circle" id="play" aria-label="Запустить"></button
+                ><button data-i="prev" class="icon" id="prev" aria-label="Предыдущий момент"></button
+                ><button data-i="next" class="icon" id="next" aria-label="Следующий момент"></button
+                ><button class="step" id="stepL" title="Шаг назад" aria-label="Шаг назад">−</button
+                ><button class="step" id="stepR" title="Шаг вперёд" aria-label="Шаг вперёд">+</button
+                ><span class="mono" id="time"></span><span class="sp"></span
+                ><button id="loop" class="icon" data-i="loop" aria-label="Повтор" title="Повтор"></button
+                ><select id="speed" aria-label="Скорость воспроизведения" title="Скорость">
+                  <option value="0.25">0,25×</option>
+                  <option value="0.5">0,5×</option>
+                  <option value="0.75">0,75×</option>
+                  <option value="1">1×</option>
+                  <option value="1.25">1,25×</option>
+                  <option value="1.5">1,5×</option>
+                  <option value="1.75">1,75×</option>
+                  <option value="2">2×</option></select
+                ><button id="compare" data-i="film">Видео + 3D</button>
+              </div>
+            </div>
+          </section>
+          <div id="ballTools" hidden>
+            <span id="found"></span><button id="ballReview">Уточнить отскок</button>
+          </div>
+          <div id="sub" class="legend"></div>
+        </div>
+        <section class="side">
+          <div class="sideTitle">
+            <h2>Игроки</h2>
+            <button class="subtle" id="method" data-i="info">Как считаем</button>
+          </div>
+          <div id="roster"></div>
+          <div id="choice">
+            <div id="swing"></div>
+            <div class="switches" id="hands">
+              <button id="lefty">Левша</button><button id="righty">Правша</button>
+            </div>
+          </div>
+          <div id="detail"></div>
+          <div id="coachInfo"></div>
+          <div id="lineCard" hidden>
+            <div class="sideTitle">
+              <h3>Последний отскок</h3>
+              <button class="subtle" id="reviewLine">00:05,6 ↗</button>
+            </div>
+            <div class="switches">
+              <button id="inBall">IN</button><button id="outBall">OUT</button
+              ><button id="unsure">Неясно</button>
+            </div>
+            <small id="callText"></small>
+          </div>
+        </section>
+      </div>
+      <section class="events" id="practice">
+        <div class="sideTitle">
+          <h2>Расстановка на корте</h2>
+          <span id="moment"></span>
+        </div>
+        <div class="plans">
+          <div>
+            <strong id="observedTitle">По записи</strong
+            ><canvas id="observed" width="800" height="340"></canvas>
+          </div>
+          <div><strong>Вариант для пары</strong><canvas id="scenario" width="800" height="340"></canvas></div>
+        </div>
+        <div class="planActions">
+          <p id="reason"></p>
+          <button id="seeFrame">Сверить в 3D ↑</button>
+        </div>
+      </section>
+      <section class="events" id="coachBoard">
+        <div class="sideTitle">
+          <h2>Пиклбол-аналитик</h2>
+          <div class="row">
+            <button id="ask" class="ai">Разбор GPT</button><button id="exportNotes">Скачать разбор</button>
+          </div>
+        </div>
+        <article id="coachResult" hidden>
+          <h3>Рекомендации GPT</h3>
+          <p id="reply"></p>
+        </article>
+        <div id="four"></div>
+        <p id="coachNote"></p>
+      </section>
+      <section class="events">
+        <div class="sideTitle">
+          <h2>Ключевые моменты</h2>
+          <button id="add" data-i="plus">Отметить</button>
+        </div>
+        <div id="list"></div>
+      </section>
+      <div id="foot"></div>
+    </main>
+    <dialog id="dialog">
+      <div class="topline">
+        <h2 id="dt"></h2>
+        <button aria-label="Закрыть" id="close" data-i="close" class="icon"></button>
+      </div>
+      <div id="body"></div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+    <input type="file" id="importFile" accept=".json" hidden />
+    <script type="application/json" id="pack">
+      null
+    </script>
+    <script src="web/core.js"></script>
+    <script src="web/court.js"></script>
+    <script src="web/tracking.js"></script>
+    <script src="web/player.js"></script>
+    <script src="web/extras.js"></script>
+    <script src="web/boot.js"></script>
+  </body>
+</html>
